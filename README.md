@@ -39,9 +39,9 @@ Shortcuts, combinable on one line (e.g. `adv 14q mix desc`):
 | Count | `12q` — any number followed by `q` | 10 |
 | Difficulty | `int`, `adv` · `easy` → `int`, `hard` → `adv` | `int` |
 | Format | `mc` or `choice` · `fill` or `blank` · `mix` | `mix` |
-| Glossary | `desc`, `nodesc` | off |
+| Glossary | `desc`, `nodesc` | on |
 
-The first question carries a one-line settings echo, so a mistyped keyword shows up immediately.
+Before the first question the quiz shows a short status block: the material it understood, then each setting with its current value, the keyword that changes it, and `(default)` on anything you didn't type. A mistyped keyword or a misread scope shows up before you start. Only the glossary can be changed once the quiz is under way; the term glossary is on by default (`nodesc` hides it).
 
 ## After installing
 

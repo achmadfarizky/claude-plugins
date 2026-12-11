@@ -22,20 +22,39 @@ With no material and no settings, reply with this and nothing else:
 > - Count: `12q`, any number · default 10
 > - Difficulty: `int` / `adv` · default `int`
 > - Format: `mc` or `choice` / `fill` or `blank` / `mix` · default `mix`
-> - Glossary: `desc` / `nodesc` · default off
+> - Glossary: `desc` / `nodesc` · default on
 >
 > The quiz is written in whatever language you write in.
 
-## 2. Setup (one message)
+## 2. Setup (one message: the status block)
 
-Use any settings the user already stated. Ask about the rest once, in a single short message with defaults, and accept "mulai"/"start" as taking the defaults:
+Use any settings the user already stated. Ask about the rest once, in a single message that is the status block below, filled with the defaults for whatever the user did not state, and accept "mulai"/"start" as taking them:
 
 - **Number of questions**: any exact number written `<n>q` (e.g. `14q`), or 10 (Medium) / 25 (Max). Default 10.
 - **Format**: multiple choice (`mc` or `choice`), fill-in-the-blank (`fill` or `blank`), or mixed (`mix`). Default mixed.
 - **Difficulty**: Intermediate (`int`) to understand and distinguish concepts, or Advanced (`adv`) to apply to cases and analyze. The full words work too, and `easy` maps to `int`, `hard` to `adv`. Default Intermediate.
 
-The keywords combine on one line, so `adv 14q mix desc` settles every setting at once and the setup message is skipped entirely. A format keyword is needed for that to be true: without one, format falls back to the default.
-- **Term glossary**: off by default. On when the user asks for it or types the keyword `desc` (section 4b). Leave it out of the setup message to keep that message short; raise it in one line only if the user asks about terminology during the quiz.
+- **Term glossary**: on by default. `nodesc` turns it off, `desc` turns it back on, at any point in the set (section 4b).
+
+The keywords combine on one line, so `adv 14q mix desc` settles every setting at once and no reply is awaited: the status block is still shown once, directly above question 1 (section 5), but the quiz starts in the same message. A format keyword is needed for that to be true: without one, format falls back to the default and the block shows it as `(default)`.
+
+### Status block
+
+One block, used both as the setup message and as the settings echo above question 1. One line per setting: the current value, then the keyword(s) that change it. Mark every value the user did not type with `(default)`, so a mistyped keyword shows up at once (typed `adv`, block says `Intermediate (default)`). Labels and values follow the user's language; keywords stay English, since only those are recognized. Keep it to six lines or fewer, because the user is often on a phone. Example in Indonesian:
+
+```
+Pengaturan kuis
+• Materi: CsQPS L2–L8, kuliah + bacaan
+• Jumlah: 11 soal · ganti dengan mis. 12q
+• Tingkat: Advanced · int / adv
+• Format: pilihan ganda · mc / fill / mix
+• Glosarium: nyala (default) · ketik nodesc untuk mematikan, bisa kapan saja
+Selain glosarium, pengaturan hanya bisa diubah sebelum Soal 1.
+```
+
+- **Materi** names the scope as understood (files, chapters, lectures), in a few words, so a misread scope is caught before question 1 rather than at the end.
+- The glossary line always names the opposite keyword (`nodesc` when on, `desc` when off) and says it can change at any time. The closing line says the other settings apply only before question 1 (changing them later means a fresh set, section 5).
+- Show the block once per set. Never repeat it on later questions.
 
 Every keyword, in one place. Tokens are English only; the quiz itself follows the user's language.
 
@@ -44,7 +63,7 @@ Every keyword, in one place. Tokens are English only; the quiz itself follows th
 | Count | `12q` — any number followed by `q` | 10 |
 | Difficulty | `int`, `adv` · aliases `easy` -> `int`, `hard` -> `adv` | `int` |
 | Format | `mc` or `choice` · `fill` or `blank` · `mix` | `mix` |
-| Glossary | `desc`, `nodesc` | off |
+| Glossary | `desc`, `nodesc` | on |
 
 Map the format keyword to the planner script's argument in section 3: `mc`/`choice` -> `choice`, `fill`/`blank` -> `blank`, `mix` -> `mixed`.
 
@@ -148,9 +167,9 @@ print("len ratio", round(max(lens.values()) / min(lens.values()), 2))
 ```
 - "Is the question phrased negatively (not, except, wrong, bukan, kecuali, salah)?" If yes, rewrite it as a positive question.
 
-## 4b. Term glossary (written always, shown on request)
+## 4b. Term glossary (written always, shown by default)
 
-Hidden unless the user turns it on, by asking or by typing `desc`. `desc` shows it, `nodesc` hides it; both take effect from the next question shown. A bare `desc` or `nodesc` is a setting change, not an answer: never grade it. Acknowledge it in one line, then re-show the current question unchanged.
+Shown unless the user turns it off, by asking or by typing `nodesc`. `nodesc` hides it, `desc` shows it again; both take effect from the next question shown. A bare `desc` or `nodesc` is a setting change, not an answer: never grade it. Acknowledge it in one line that names the opposite keyword (e.g. "Glosarium dimatikan · ketik `desc` untuk menyalakan lagi"), then re-show the current question unchanged. Never re-show the whole status block for a toggle.
 
 The block is written for every question during batch generation, whether the setting is on or off. It runs about 150 characters, so writing it unused costs little, and writing it always is what makes the toggle free at any point in a set. The setting decides only whether it is shown.
 
@@ -168,7 +187,7 @@ Write the glossary after the four options are final, never before. Writing it fi
 
 ## 5. Each turn
 
-1. Show one question with its number (e.g. `Soal 4/12`). On the **first** question only, put one short settings line above it so a mistyped keyword shows up immediately rather than fourteen questions later: `Advanced · 14 soal · campuran`, in the user's language. Never repeat it on later questions.
+1. Show one question with its number (e.g. `Soal 4/12`). On the **first** question only, put the status block (section 2) above it, so a mistyped keyword or a misread scope shows up immediately rather than fourteen questions later. If the setup message already showed the block and the user only replied `mulai`/`start` or changed nothing, a one-line echo of the final values is enough. Never repeat it on later questions.
 2. When the user answers:
    - **Choice**: accept letters in any order, case, or separators. `-` or `kosong` means none. If the answer can't be parsed (e.g. `AE`), ask them to re-answer without revealing anything.
    - **Blank**: accept exact synonyms, minor typos, and any capitalization. If accepted through this tolerance, show the standard form.
@@ -238,6 +257,7 @@ Rules for the retry round:
 - **Only the option order changes.** The script moves every option to a new letter, so the user can't answer from remembering the letter in the earlier correction. Use the new `options` and `correct` from the retry file, not the original letters.
 - Fill-in-the-blank questions repeat exactly as they were.
 - The question order is also reshuffled. Number them as `Ulang 2/5`.
+- Open the round with one status line, not the full block: the number of retry questions and the glossary state with its opposite keyword (e.g. `Ulang: 5 soal · Glosarium: nyala · ketik nodesc untuk mematikan`). The other settings do not change in a retry.
 - Feedback works exactly as in section 5, verdict icon and all: the verdict goes out on its own as soon as it is settled, and the next question follows as a separate message in the same turn. The standing one-sentence explanations come back as the script remapped them, so they already match the new letters and need no rewriting. Write the 60-word paragraph fresh for the mistake made this time: the user has already read the earlier one, and this time the error may sit elsewhere. Keep the source reference, and record each result in the retry file's `user_correct`.
 
 After a retry round, show the short list of concepts that are still wrong. If any remain, offer another retry and run the script on the latest retry file (e.g. `quiz_retry_1.json` → `quiz_retry_2.json`), so the order changes again. Stop offering once everything is right, or when the user declines.
