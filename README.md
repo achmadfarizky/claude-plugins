@@ -1,6 +1,6 @@
 # study
 
-Two skills for working through study material. Both run on material **you** supply — neither invents content from Claude's own knowledge, and neither guesses which source you meant from earlier conversation.
+Three skills for working through study material. All run on material **you** supply — none invents content from Claude's own knowledge, and none guesses which source you meant from earlier conversation.
 
 Material can be a lecture, podcast, transcript, document, article or web page. Not course-specific.
 
@@ -28,6 +28,20 @@ Shortcuts, combinable on one line:
 
 Filenames record the depth — `(Point Sheet)`, `(Study Note)`, `(Brief)` — so the three never overwrite each other for the same source.
 
+## `material-mindmap`
+
+Turns material into an animated, interactive mind map: one self-contained HTML page. A horizontal concept tree (root → branches → topics → concepts) opens collapsed and unfolds as you tap it; each concept opens a card with 1–3 sentences and its source; a guided tour walks the branches and topics; dashed cross-links show where topics in different places share an idea. Light and dark follow your device, and it works on a phone.
+
+Built for seeing how concepts fit together across several lectures or readings, e.g. before an exam. The page engine is a fixed template (`assets/template.html`) filled by `scripts/build_mindmap.py`, so every map looks and behaves the same; Claude writes only the data.
+
+| Token | Effect |
+|---|---|
+| *(default)* | `brief`: the main concepts, about 15–20 topics and 60–80 concepts for a course-sized scope |
+| `full` | Every point of the material as a concept |
+| `artifact` | Also publish the page as a private claude.ai artifact |
+
+The map is written in the language of your request; technical terms stay as the material has them.
+
 ## `material-quiz`
 
 A one-question-at-a-time practice quiz built strictly from the material, designed so test-taking tricks don't work — no length cues, no tone cues, no giveaway distractors, 0 to 4 correct options so you can never infer how many to pick. No score is ever shown; the goal is understanding. Each correction is sent the moment it is graded, as its own message, with the next question following right behind it in the same turn. Ends by offering a retry round on what you got wrong, with the options reshuffled so you can't answer from memory of a letter.
@@ -47,4 +61,4 @@ Before the first question the quiz shows a short status block: the material it u
 
 If `material-quiz` is already uploaded to your account as a standalone skill, **delete that copy**. Otherwise two versions compete to trigger and you won't know which one you're getting — including which one has the format keywords.
 
-The two skills run independently. Neither offers to hand off to the other; ask for a quiz when you want one, on a study note or on anything else.
+The three skills run independently. None offers to hand off to another; ask for a map or a quiz when you want one, on a study note or on anything else.

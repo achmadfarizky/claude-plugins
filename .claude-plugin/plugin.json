@@ -1,7 +1,7 @@
 {
   "name": "study",
-  "version": "0.4.0",
-  "description": "Study any material twice over: explain it as an easy-reading note, then quiz yourself on it. Works on lectures, podcasts, transcripts, documents, articles and web pages.",
+  "version": "0.5.0",
+  "description": "Study any material three ways: explain it as an easy-reading note, map its concepts as an interactive mind map, then quiz yourself on it. Works on lectures, podcasts, transcripts, documents, articles and web pages.",
   "author": {
     "name": "Achmad Farizky"
   },
@@ -10,6 +10,7 @@
     "learning",
     "explain",
     "summarize",
+    "mind map",
     "quiz"
   ]
 }
